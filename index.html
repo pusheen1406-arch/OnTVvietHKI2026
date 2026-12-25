@@ -50,6 +50,13 @@ body{overflow-x:hidden}
 @media (prefers-reduced-motion:reduce){#finale::before,#finale .cup,#finale .num{animation:none!important}}
 .bais{grid-template-columns:repeat(5,minmax(0,1fr))}.bais button{padding:12px 10px}
 @media(max-width:560px){.bais{gap:6px}.bais button{padding:8px 4px;text-align:center}.bais b{font-size:1.05rem}.bais span{font-size:.7rem}}
+.card h1{margin-top:0}.muted{color:var(--muted);margin:0}
+.names button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+#vao{width:100%}#vao:disabled{opacity:.4}
+.hello{display:flex;justify-content:space-between;align-items:center}.hello h1{margin:0}
+.bar i{transition:width .5s}
+.names{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.names button{height:48px;min-height:48px;padding:0 4px;font-size:.9rem;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -80,7 +87,7 @@ async function sync(){
   }
   const got=await(await fetch(API+'?t='+Date.now())).json();
   wait.forEach(x=>put(got,x));board=got;note='✅ Bảng điểm chung đã cập nhật';
- }catch(e){note='⚠️ Chưa kết nối được, điểm sẽ được gửi lại sau'}
+ }catch(e){note=''}
  busy=false;
  if(view&&old!==JSON.stringify(board)+note){const y=scrollY;view();scrollTo(0,y)}
 }
@@ -95,15 +102,22 @@ function table(e){
  let pos=0;
  return`<div class="box"><ol class="rk">${rows.map((r,i)=>{if(!i||r[1]<rows[i-1][1])pos=i+1;const did=r[2]>0;return`<li class="${r[0]==name?'me':''}"><span class="pos">${did&&r[1]?['🥇','🥈','🥉'][pos-1]||pos:'–'}</span><span>${r[0]}</span><div class="bar"><i style="width:${r[1]}%"></i></div><span class="sc">${did?r[1]+'%':'chưa làm'}</span></li>`}).join('')}</ol></div>`;
 }
+let chosen='';
 function home(){
  if(!HS.includes(name))name='';
+ if(!name){
+  h(`<div class="box card"><h1>Em là ai?</h1><p class="muted">Em bấm vào tên của mình.</p><div class="names">${HS.map(n=>`<button class="hs" aria-pressed="${n==chosen}">${n}</button>`).join('')}</div><button class="main" id="vao" ${chosen?'':'disabled'}>Vào học</button></div>`);
+  const vao=document.getElementById('vao');
+  on('.hs',b=>{chosen=b.textContent;vao.disabled=false;$.querySelectorAll('.hs').forEach(x=>x.setAttribute('aria-pressed',x==b))});
+  vao.onclick=()=>{if(chosen){name=chosen;home();sync()}};
+  return;
+ }
  const mine=board[name]||{};
- h(`<h1>✏️ Ôn tập Tiếng Việt</h1>${name?`<h2>Chào ${name}! Em chọn đề nhé.</h2><div class="bais">${D.map((d,i)=>`<button class="ex ${mine[i]!=null?'done':''}"><b>${d[0]}</b><span>${mine[i]!=null?`⭐ đúng ${pc(mine[i],9)}%`:'9 câu'}</span></button>`).join('')}</div><button id="doi">Đổi tên</button>`:`<h2>Em bấm vào tên của mình</h2><div class="names">${HS.map(n=>`<button class="hs">${n}</button>`).join('')}</div>`}
- <h2>🏆 Bảng thi đua</h2><p>${note}</p><button id="r">Xem theo từng đề</button>${table(-1)}`);
- on('.hs',b=>{name=b.textContent;home()});
+ h(`<div class="hello"><div><div class="muted">Xin chào</div><h1>${name}</h1></div><button id="doi">Đổi tên</button></div>
+ <div class="bais">${D.map((d,i)=>`<button class="ex ${mine[i]!=null?'done':''}"><b>${d[0]}</b><span>${mine[i]!=null?`⭐ đúng ${pc(mine[i],9)}%`:'9 câu'}</span></button>`).join('')}</div>
+ <h2>🏆 Bảng thi đua</h2><p>${note}</p>${table(-1)}`);
  on('.ex',(b,i)=>start(i));
- if(name)document.getElementById('doi').onclick=()=>{name='';home()};
- document.getElementById('r').onclick=()=>{rank(-1);sync()};
+ document.getElementById('doi').onclick=()=>{name='';chosen='';home()};
  view=home;
 }
 const pc=(a,b)=>Math.round(a*100/b);
@@ -120,16 +134,16 @@ function start(e){
 function show(){
  const x=G.q[G.i],done=pc(G.done,G.n);
  h(`<div class="row"><button id="back">Về trang đầu</button></div>
- <div><b>${done}%</b></div><div class="bar"><i style="width:${done}%"></i></div>
+ <div><b id="pct">${done}%</b></div><div class="bar"><i id="fill" style="width:${done}%"></i></div>
  ${x.read?`<div class="box"><b>${x.read[1]}</b><br>${x.read[2]}</div>`:''}
  <h2>${x.again?'🔁 Làm lại câu':'Câu'} ${x.no}. ${x.k}</h2><p>${x.t}</p>
  <div id="pick" class="box" ${x.s?'':'hidden'}></div><div class="${x.s?'row':'list'}" id="opts">${mix(x.s||x.o).map(o=>`<button>${o}</button>`).join('')}</div><p id="fb" role="status"></p><div id="nx"></div>`);
  document.getElementById('back').onclick=home;
  const got=[];
  on('#opts button',b=>{
-  if(x.s){got.push(b.textContent);b.disabled=true;document.getElementById('pick').textContent=got.join(' ');if(got.length==x.s.length)mark(got.join(' ')==x.s.join(' '));return}
+  if(x.s){got.push(b.textContent);b.disabled=true;document.getElementById('pick').textContent=got.join(' ');if(got.length==x.s.length){const ok=got.join(' ')==x.s.join(' ');mark(ok);if(!ok)setTimeout(()=>{got.length=0;document.getElementById('pick').textContent='';$.querySelectorAll('#opts button').forEach(o=>o.disabled=false)},900)}return}
   const ok=b.textContent==x.a;
-  $.querySelectorAll('#opts button').forEach(o=>o.disabled=true);
+  if(ok)$.querySelectorAll('#opts button').forEach(o=>o.disabled=true);else b.disabled=true;
   b.className=ok?'ok':'no';mark(ok);
  });
 }
@@ -188,10 +202,12 @@ function tick(){
   raf=parts.length?requestAnimationFrame(tick):0;
 }
 function mark(ok){
- const x=G.q[G.i];
- if(ok){sound([523,659,784,1047],'triangle');party(document.getElementById('fb'))}else{sound([220,165],'sawtooth');const m=document.getElementById('app');m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake')}
- if(ok){G.done++;if(!x.again)G.c++}else{x.again=true;G.q.push(x)}
- const f=document.getElementById('fb');f.className=ok?'ok':'no';f.textContent=ok?'🌟 Đúng rồi, giỏi quá!':'Chưa đúng';
+ const x=G.q[G.i],f=document.getElementById('fb');
+ f.className=ok?'ok':'no';f.textContent=ok?'🌟 Đúng rồi, giỏi quá!':'Chưa đúng';
+ if(!ok){x.missed=true;sound([220,165],'sawtooth');const m=document.getElementById('app');m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake');return}
+ sound([523,659,784,1047],'triangle');party(f);
+ if(x.missed){x.missed=false;x.again=true;G.q.push(x)}
+ else{G.done++;if(!x.again)G.c++;const d=pc(G.done,G.n);document.getElementById('pct').textContent=d+'%';document.getElementById('fill').style.width=d+'%'}
  const b=document.createElement('button');b.className='main';b.textContent=G.i+1<G.q.length?'Câu tiếp theo':'Xem kết quả';
  b.onclick=()=>++G.i<G.q.length?show():end();document.getElementById('nx').append(b);
 }
@@ -204,14 +220,6 @@ function end(){
  const all=D.every((d,i)=>me[i]!=null);
  showFinale(p,()=>all?home():start(next));
 }
-function rank(e){
- h(`<h1>🏆 Bảng thi đua</h1><div class="row"><button id="x">Về trang đầu</button></div><div class="row">${['Tất cả',...D.map(d=>d[0])].map((t,i)=>`<button class="t ${i-1==e?'main':''}">${t}</button>`).join('')}</div>${table(e)}
- <p>${note}</p>`);
- document.getElementById('x').onclick=home;
- on('.t',(b,i)=>rank(i-1));
- view=()=>rank(e);
-}
-window.fxReady=true;
 home();
 sync();
 setInterval(()=>{if(view&&!document.hidden)sync()},15000);
