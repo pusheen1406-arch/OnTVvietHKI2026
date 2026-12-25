@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ôn tập Tiếng Việt</title>
+<meta name="claude:search" content="Trò chơi ôn tập Tiếng Việt. Học sinh chọn tên, chọn đề, trả lời câu hỏi đọc hiểu, điền âm vần, điền từ, xếp câu, xem phần trăm đúng và bảng thi đua. Giao diện giống vở ô li.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;box-sizing:border-box;--paper:#fdeef5;--line:rgba(122,104,180,.16);--ink:#1b2a4a;--muted:#566684;--card:#fff;--edge:#c9d9ea;--accent:#2d59e8;--ok:#137a50;--ok-bg:#dcf4e8;--bad:#bd2a33;--bad-bg:#fde3e4;--read:"Baloo 2","Be Vietnam Pro",system-ui,sans-serif;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:17px/1.5 "Be Vietnam Pro",system-ui,sans-serif;color:var(--ink);background-color:var(--paper);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(160deg,#ffe3ee,#efe4ff 38%,#dfefff 70%,#e0f8ee);background-size:100% 32px,100% 100%;background-repeat:repeat,no-repeat;background-attachment:scroll,fixed}
+main{max-width:720px;margin:auto;padding:20px 16px 48px}
+h1,h2{font-family:var(--read);line-height:1.15;margin:16px 0 10px}h1{font-size:2.3rem;font-weight:800}h2{font-size:1.35rem}
+button{font:inherit;color:inherit;cursor:pointer;background:var(--card);border:1.5px solid var(--edge);border-radius:14px;padding:12px 18px;min-height:52px;font-weight:600}
+button:disabled{cursor:default}button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.main{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.list{display:grid;gap:10px;margin:12px 0}.list button{text-align:left;font-size:1.15rem}
+.names,.bais{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:12px 0}
+.bais button{text-align:left;min-height:104px;border-radius:16px}
+.bais b{display:block;font:800 1.6rem var(--read)}.bais span{font-size:.85rem;color:var(--muted)}
+.bais .done{border-color:var(--ok)}.bais .done span{color:var(--ok)}
+.ok{border-color:var(--ok);background:var(--ok-bg);color:var(--ok);font-weight:700}
+.no{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+p.ok,p.no{border-radius:99px;padding:8px 16px;text-align:center}
+.box{background:var(--card);border:1.5px solid var(--edge);border-radius:18px;padding:18px;margin:12px 0}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.big{font:800 5rem var(--read);color:var(--accent);text-align:center}
+.rk{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rk li{display:grid;grid-template-columns:34px 110px minmax(0,1fr) 84px;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--paper)}
+.rk .pos{font:800 1.15rem var(--read);text-align:center}.rk .sc{text-align:right;font-weight:700;font-size:.9rem}
+.rk .me{background:var(--accent);color:#fff}.rk .me .bar{background:rgba(255,255,255,.3)}.rk .me .bar i{background:#fff}
+.fall{position:fixed;top:-40px;font-size:30px;pointer-events:none;animation:fall 2s ease-in forwards;opacity:0}
+@keyframes fall{10%{opacity:1}to{transform:translateY(105vh) rotate(360deg);opacity:1}}
+.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+@media(prefers-reduced-motion:reduce){.fall{display:none}.shake{animation:none}}
+body{overflow-x:hidden}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#finale{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:hidden;background:radial-gradient(circle,#6d28d9,#1e1155 75%);color:#fff;text-align:center;padding:16px}
+#finale::before{content:"";position:absolute;left:50%;top:50%;width:250vmax;height:250vmax;margin:-125vmax;background:repeating-conic-gradient(#ffd43b33 0 8deg,#0000 8deg 20deg);animation:spin 14s linear infinite}
+#finale>*{position:relative}
+#finale .cup{font-size:120px;line-height:1.1;animation:bounce 1s infinite}
+#finale .num{font-size:clamp(90px,30vw,170px);font-weight:900;line-height:1;color:#ffd43b;-webkit-text-stroke:10px #c2255c;paint-order:stroke fill;animation:beat .7s infinite alternate}
+#finale .say{font-size:30px;font-weight:900}
+#finale button{margin-top:20px;border:0;border-radius:99px;padding:14px 34px;background:#ffd43b;color:#2b2a4c;font-weight:900}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bounce{50%{transform:translateY(-22px) rotate(8deg) scale(1.1)}}
+@keyframes beat{to{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){#finale::before,#finale .cup,#finale .num{animation:none!important}}
+.bais{grid-template-columns:repeat(5,minmax(0,1fr))}.bais button{padding:12px 10px}
+@media(max-width:560px){.bais{gap:6px}.bais button{padding:8px 4px;text-align:center}.bais b{font-size:1.05rem}.bais span{font-size:.7rem}}
+</style>
+</head>
+<body>
+<main id="app"></main><canvas id="fx"></canvas>
+<script>
+const D=[["Đề 1","Quà của ông","Cuối tuần, Nam theo mẹ về quê thăm ông. Ông ra vườn hái cho Nam những quả ổi chín thơm. Nam rửa ổi rồi mời ông và mẹ cùng ăn. Sau đó, Nam giúp ông cho gà ăn và nhổ cỏ. Ông khen Nam ngoan và chăm làm.",["Ông hái cho Nam quả gì?","Quả ổi.","Quả xoài.","Quả cam."],["Nam đã giúp ông làm gì?","Cho gà ăn và nhổ cỏ.","Quét nhà và rửa bát.","Tưới hoa và nấu cơm."],["🐦 con _áo|s|x","🚲 _e đạp|x|s","🍌 quả ch_|uối|uôi","🐜 con k_|iến|iếng"],"Sáng nay, bầu trời ___. Đàn chim ___ líu lo trên cành cây.",["trong xanh","hót","bơi"],"Em|luôn|vâng lời|ông bà."],["Đề 2","Chia bánh","Mẹ đi làm về, mang theo một hộp bánh. Bé mở hộp và đếm được năm cái bánh. Bé mời bà một cái, biếu bố mẹ mỗi người một cái, đưa chị một cái. Cái còn lại là của bé. Cả nhà ăn bánh và cười vui.",["Trong hộp có mấy cái bánh?","Năm cái.","Ba cái.","Sáu cái."],["Bé đã chia bánh cho những ai?","Bà, bố, mẹ, chị và bé.","Ông, bố, mẹ, anh và bé.","Cô giáo và các bạn."],["🚩 _á cờ|l|n","🍈 quả _a|n|l","🦋 con b_|ướm|ướp","📏 cái th_|ước|ướt"],"Tối nào, Mai cũng ___ răng sạch sẽ rồi mới ___.",["đánh","đi ngủ","đi bơi"],"Sân trường|giờ ra chơi|rất|đông vui."],["Đề 3","Mèo mẹ và đàn con","Mèo mẹ có ba chú mèo con. Một chú lông trắng, hai chú lông vàng. Ban ngày, đàn mèo con chơi đùa ngoài sân. Mèo mẹ nằm sưởi nắng và trông con. Trời trở lạnh, ba chú rúc vào lòng mẹ ngủ ngon.",["Mèo mẹ có mấy chú mèo con?","Ba chú.","Hai chú.","Năm chú."],["Trời trở lạnh, mèo con làm gì?","Rúc vào lòng mẹ ngủ.","Ra sân sưởi nắng.","Đi bắt chuột."],["🏠 _é thăm nhà|gh|g","🚉 nhà _a|g|gh","🍃 lá b_|àng|àn","🍱 bánh ch_|ưng|ưn"],"Chủ nhật, bố đưa cả nhà đi ___. Bé được ___ voi và khỉ.",["sở thú","xem","ngủ"],"Mẹ|đang|nấu cơm|trong bếp."],["Đề 4","Buổi sớm ở quê","Trời vừa sáng, gà trống đã gáy vang. Bé thức dậy, theo bà ra đồng. Cánh đồng lúa chín vàng trải rộng. Đàn cò trắng bay lượn trên cao. Bé thích lắm vì quê mình thật đẹp.",["Con gì gáy vang khi trời sáng?","Gà trống.","Chim sẻ.","Vịt con."],["Vì sao bé thích lắm?","Vì quê mình thật đẹp.","Vì bé được mua quà.","Vì bé được nghỉ học."],["🌕 _ăng tròn|tr|ch","🐦 _im sẻ|ch|tr","✋ bàn t_|ay|ai","👂 lỗ t_|ai|ay"],"Trong giờ học, em chú ý ___ cô giảng bài và hăng hái ___.",["nghe","phát biểu","nô đùa"],"Chúng em|cùng nhau|trồng cây|ở|vườn trường."],["Đề 5","Cây khế của bà","Trước nhà bà có một cây khế. Mùa hè, cây nở những chùm hoa tím nhỏ li ti. Ít lâu sau, quả chín vàng, treo khắp cành. Bà hái khế nấu canh chua cho cả nhà. Em rất thích món canh của bà.",["Cây khế của bà ở đâu?","Trước nhà.","Sau vườn.","Bên bờ ao."],["Bà hái khế để làm gì?","Nấu canh chua.","Làm bánh ngọt.","Đem ra chợ bán."],["🔧 cái _ìm|k|c","🥕 _ủ cà rốt|c|k","🐛 con t_|ằm|ầm","🍽️ cái m_|âm|ăm"],"Bạn Lan bị ngã, Minh liền ___ bạn dậy. Cô khen Minh biết ___ bạn bè.",["đỡ","quan tâm","trêu chọc"],"Bà|kể|chuyện cổ tích|cho em nghe."],["Đề 6","Kiến và chim","Một chú kiến khát nước nên bò xuống suối. Chẳng may, kiến bị nước cuốn đi. Chim đậu trên cành nhìn thấy liền thả một chiếc lá xuống. Kiến bám vào lá và vào được bờ. Kiến cảm ơn chim rối rít.",["Kiến gặp chuyện gì?","Bị nước cuốn đi.","Bị lạc trong rừng.","Bị ngã từ trên cây."],["Chim đã làm gì để giúp kiến?","Thả một chiếc lá xuống.","Gọi thêm bầy kiến đến.","Mang cho kiến hạt thóc."],["🌽 bắp _ô|ng|ngh","🫚 củ _ệ|ngh|ng","🛖 nhà s_|àn|àng","📋 b_ con|ảng|ản"],"Bố đi công tác xa, bé rất ___ bố. Bé vẽ một bức tranh để ___ bố.",["nhớ","tặng","trốn"],"Em|tự|gấp|quần áo|gọn gàng."],["Đề 7","Đi chợ Tết","Gần đến Tết, mẹ cho Hoa đi chợ. Chợ đông vui và có rất nhiều hoa đào. Mẹ mua bánh kẹo và lá dong. Hoa chọn một cành đào thật đẹp. Trên đường về, Hoa xách giúp mẹ túi kẹo.",["Mẹ cho Hoa đi đâu?","Đi chợ.","Đi sở thú.","Đi công viên."],["Hoa đã giúp mẹ việc gì?","Xách túi kẹo.","Gói bánh chưng.","Lau bàn ghế."],["🪑 _ế đá|gh|g","🧸 _ấu bông|g|gh","🪷 hoa s_|en|eng","🥄 cái x_|ẻng|ẻn"],"Trước khi ăn, em nhớ ___ tay thật ___.",["rửa","sạch","bẩn"],"Cả nhà|quây quần|bên|mâm cơm."],["Đề 8","Chú chó Mực","Nhà An nuôi một chú chó tên là Mực. Mực có bộ lông đen và đôi tai to. Đêm đến, Mực nằm ngoài hiên canh nhà. Mỗi khi An đi học về, Mực chạy ra vẫy đuôi mừng rỡ. An rất yêu Mực.",["Chú chó Mực có bộ lông màu gì?","Màu đen.","Màu vàng.","Màu trắng."],["Khi An đi học về, Mực làm gì?","Chạy ra vẫy đuôi mừng.","Nằm ngủ ngoài hiên.","Chạy đi chơi xa."],["🦩 con _ò|c|k","🏞️ dòng _ênh|k|c","⚽ quả b_|óng|ón","👒 cái n_|ón|óng"],"Mùa thu, trời ___. Chúng em vui ___ đến trường.",["mát mẻ","vẻ","giá buốt"],"Chú bộ đội|canh giữ|biển đảo|quê hương."],["Đề 9","Vườn rau nhà Bi","Nhà Bi có một vườn rau nhỏ. Mẹ trồng rau cải, cà chua và hành lá. Chiều nào, Bi cũng cùng mẹ tưới rau và bắt sâu. Rau lớn nhanh, xanh mướt. Bi vui vì cả nhà có rau sạch để ăn.",["Chiều nào Bi cũng làm gì?","Tưới rau và bắt sâu.","Đá bóng và thả diều.","Cho cá ăn."],["Vì sao Bi vui?","Vì cả nhà có rau sạch.","Vì Bi được đi chơi.","Vì Bi có áo mới."],["🎋 _e ngà|tr|ch","🐶 _ó con|ch|tr","🐌 ốc b_|ươu|iêu","🪁 cánh d_|iều|ều"],"Anh Tuấn rất ___ em. Tối tối, anh thường ___ truyện cho em nghe.",["thương","đọc","giận"],"Trên cành,|chú chim non|đang|tập hót."],["Đề 10","Sinh nhật bé Na","Hôm nay là sinh nhật của Na. Mẹ làm cho Na một chiếc bánh kem thật đẹp. Bố tặng Na một quyển truyện tranh. Các bạn đến chúc mừng và hát vang cả nhà. Na thổi nến rồi mời mọi người ăn bánh. Na rất vui.",["Bố tặng Na món quà gì?","Một quyển truyện tranh.","Một con gấu bông.","Một hộp bút màu."],["Mẹ đã làm gì cho Na?","Làm một chiếc bánh kem.","May một chiếc váy mới.","Gấp một con thuyền giấy."],["🍇 chùm _o|nh|ng","🌳 _ây bàng|c|k","⛵ cánh b_|uồm|ườm","🦐 con t_|ôm|ơm"],"Đến bữa cơm, em biết ___ ông bà. Ăn xong, em giúp mẹ ___ bát đũa.",["mời","dọn","hát"],"Lá cờ|đỏ thắm|bay|trong gió."]];
+D.forEach(d=>{const x=d.splice(3,2);d.splice(3,0,x)});
+
+const $=document.getElementById('app'),KEY='tv-thidua-moi';
+let board={},name='',G;
+// DÁN LINK WEB APP CỦA GOOGLE APPS SCRIPT VÀO GIỮA HAI DẤU NHÁY:
+const API='https://script.google.com/macros/s/AKfycbwOzAzXQCDFECiOKUQJVrPTTmvO5vDd4hyfxhwWxthJidySk8tFDrsWBBsnVFXaM5kC/exec';
+
+let wait=[],view=null,busy=false,note=API?'Đang tải bảng điểm…':'⚠️ Chưa nối Google Sheet';
+try{wait=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(wait))}catch(e){}};
+const put=(b,x)=>{const m=b[x.n]=b[x.n]||{};m[x.e]=Math.max(m[x.e]||0,x.c)};
+wait.forEach(x=>put(board,x));
+function save(n,e,c){put(board,{n,e,c});wait.push({n,e,c});keep();sync()}
+async function sync(){
+ if(!API||busy)return;
+ busy=true;const old=JSON.stringify(board)+note;
+ try{
+  for(const x of [...wait]){
+   const r=await(await fetch(API,{method:'POST',body:JSON.stringify(x)})).json();
+   if(!r.ok)throw 0;
+   wait.splice(wait.indexOf(x),1);keep();
+  }
+  const got=await(await fetch(API+'?t='+Date.now())).json();
+  wait.forEach(x=>put(got,x));board=got;note='✅ Bảng điểm chung đã cập nhật';
+ }catch(e){note='⚠️ Chưa kết nối được, điểm sẽ được gửi lại sau'}
+ busy=false;
+ if(view&&old!==JSON.stringify(board)+note){const y=scrollY;view();scrollTo(0,y)}
+}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function h(html){view=null;if(window.fxReady)stopFx();$.innerHTML=html;scrollTo(0,0)}
+function on(sel,fn){$.querySelectorAll(sel).forEach((b,i)=>b.onclick=()=>fn(b,i))}
+
+const HS="Thiên An,Bảo An,Minh Anh,Nhật Anh,Lan Chi,Hải Đăng,Minh Đức,Minh Hiếu,Đức Hiệp,Phúc Khang,Hương Lam,Khánh Linh,Mai Linh,Kim Ngân,Quỳnh Như,Tấn Phát,Thiên Phúc,Thanh Phương,Anh Quân,Đức Thịnh,Minh Triết,Cát Tường,Khánh Vân,Thảo Vy,Khả Vy,Như Ý,Anh Tú,Minh Trí,Tuyết,User".split(',');
+function table(e){
+ const rows=HS.map(n=>{const m=board[n]||{},v=Object.values(m);return[n,e<0?pc(v.reduce((a,b)=>a+b,0),9*D.length):pc(m[e]||0,9),e<0?v.length:m[e]!=null?1:0]}).sort((a,b)=>b[1]-a[1]||(b[2]>0)-(a[2]>0));
+ let pos=0;
+ return`<div class="box"><ol class="rk">${rows.map((r,i)=>{if(!i||r[1]<rows[i-1][1])pos=i+1;const did=r[2]>0;return`<li class="${r[0]==name?'me':''}"><span class="pos">${did&&r[1]?['🥇','🥈','🥉'][pos-1]||pos:'–'}</span><span>${r[0]}</span><div class="bar"><i style="width:${r[1]}%"></i></div><span class="sc">${did?r[1]+'%':'chưa làm'}</span></li>`}).join('')}</ol></div>`;
+}
+function home(){
+ if(!HS.includes(name))name='';
+ const mine=board[name]||{};
+ h(`<h1>✏️ Ôn tập Tiếng Việt</h1>${name?`<h2>Chào ${name}! Em chọn đề nhé.</h2><div class="bais">${D.map((d,i)=>`<button class="ex ${mine[i]!=null?'done':''}"><b>${d[0]}</b><span>${mine[i]!=null?`⭐ đúng ${pc(mine[i],9)}%`:'9 câu'}</span></button>`).join('')}</div><button id="doi">Đổi tên</button>`:`<h2>Em bấm vào tên của mình</h2><div class="names">${HS.map(n=>`<button class="hs">${n}</button>`).join('')}</div>`}
+ <h2>🏆 Bảng thi đua</h2><p>${note}</p><button id="r">Xem theo từng đề</button>${table(-1)}`);
+ on('.hs',b=>{name=b.textContent;home()});
+ on('.ex',(b,i)=>start(i));
+ if(name)document.getElementById('doi').onclick=()=>{name='';home()};
+ document.getElementById('r').onclick=()=>{rank(-1);sync()};
+ view=home;
+}
+const pc=(a,b)=>Math.round(a*100/b);
+
+function start(e){
+ const d=D[e],q=[];
+ d[3].forEach(r=>q.push({k:'Đọc hiểu',read:d,t:r[0],a:r[1],o:r.slice(1)}));
+ d[4].forEach(s=>{const[t,a,b]=s.split('|');q.push({k:'Điền âm, vần',t:t.replace('_','…'),a,o:[a,b]})});
+ d[5].split('___').slice(0,2).forEach((_,i)=>{let n=0;q.push({k:'Chọn từ điền vào dấu ❓',t:d[5].replace(/___/g,()=>n++==i?'❓':'……'),a:d[6][i],o:d[6]})});
+ q.push({k:'Xếp thành câu',t:'Em bấm các từ theo đúng thứ tự.',s:d[7].split('|')});
+ q.forEach((x,i)=>x.no=i+1);G={e,q,i:0,c:0,done:0,n:q.length};show();
+}
+
+function show(){
+ const x=G.q[G.i],done=pc(G.done,G.n);
+ h(`<div class="row"><button id="back">Về trang đầu</button></div>
+ <div><b>${done}%</b></div><div class="bar"><i style="width:${done}%"></i></div>
+ ${x.read?`<div class="box"><b>${x.read[1]}</b><br>${x.read[2]}</div>`:''}
+ <h2>${x.again?'🔁 Làm lại câu':'Câu'} ${x.no}. ${x.k}</h2><p>${x.t}</p>
+ <div id="pick" class="box" ${x.s?'':'hidden'}></div><div class="${x.s?'row':'list'}" id="opts">${mix(x.s||x.o).map(o=>`<button>${o}</button>`).join('')}</div><p id="fb" role="status"></p><div id="nx"></div>`);
+ document.getElementById('back').onclick=home;
+ const got=[];
+ on('#opts button',b=>{
+  if(x.s){got.push(b.textContent);b.disabled=true;document.getElementById('pick').textContent=got.join(' ');if(got.length==x.s.length)mark(got.join(' ')==x.s.join(' '));return}
+  const ok=b.textContent==x.a;
+  $.querySelectorAll('#opts button').forEach(o=>o.disabled=true);
+  b.className=ok?'ok':'no';mark(ok);
+ });
+}
+
+let AC;
+function sound(notes,type){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();notes.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.13;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.28);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.3)})}catch(e){}}
+const cv=document.getElementById('fx'),cx=cv.getContext('2d');
+let parts=[],raf=0,shows=[];
+const COL=['#ff4d6d','#ffb703','#2ec4b6','#3b82f6','#a855f7','#22c55e'];
+const pick=a=>a[Math.random()*a.length|0];
+const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function party(from){
+ if(still())return;
+  cv.width=innerWidth;cv.height=innerHeight;
+  const add=(x,y,vx,vy,o)=>parts.push({x,y,vx,vy,c:pick(COL),life:90,max:90,wait:0,r:4+Math.random()*4,g:.14,a:Math.random()*7,...o});
+  const r=from.getBoundingClientRect();
+  for(let i=0;i<60;i++){const a=Math.random()*6.28,v=3+Math.random()*7;add(r.left+r.width/2,r.top+r.height/2,Math.cos(a)*v,Math.sin(a)*v-3)}
+  for(let i=0;i<70;i++)for(const d of [0,1])add(d*cv.width,cv.height,(d?-1:1)*(1+Math.random()*7),-(7+Math.random()*11),{g:.2,life:110,max:110});
+  if(!raf)raf=requestAnimationFrame(tick);
+}
+function finale(all){
+ if(still())return;
+  cv.width=innerWidth;cv.height=innerHeight;
+  const add=(x,y,vx,vy,o)=>parts.push({x,y,vx,vy,c:pick(COL),life:90,max:90,wait:0,r:4+Math.random()*4,g:.14,a:Math.random()*7,...o});
+  const boom=()=>{
+    const x=cv.width*(.1+Math.random()*.8),y=cv.height*(.08+Math.random()*.6),c=pick(COL);
+    for(let i=0;i<90;i++){const a=i/90*6.28,v=i%2?7:4;add(x,y,Math.cos(a)*v,Math.sin(a)*v,{c,g:.05})}
+    for(let i=0;i<40;i++)add(Math.random()*cv.width,-10,Math.random()*2-1,1+Math.random()*3,{g:.03,life:140,max:140});
+    if(!raf)raf=requestAnimationFrame(tick);
+  };
+  for(let k=0;k<(all?24:12);k++)shows.push(setTimeout(boom,k*350));
+}
+function showFinale(p,then){
+ const f=document.createElement('div');f.id='finale';
+ f.innerHTML=`<div class="cup">${p>=100?'👑':p>=75?'🏆':p>=50?'🥇':p>=25?'🚀':'🎁'}</div><div class="num">${still()?p:0}%</div><div class="say">${p>=100?'BÉ VỀ ĐÍCH RỒI!':p>=75?'Sắp tới đích rồi!':p>=50?'Hơn nửa đường rồi!':'Bé giỏi quá!'}</div><button>Tiếp tục ➜</button>`;
+ document.body.append(f);
+ const go=f.querySelector('button'),num=f.querySelector('.num');
+ go.onclick=()=>{f.remove();stopFx();then()};go.focus();
+ const chime=()=>sound([523,659,784,1047,784,1047,1319],'triangle');
+ chime();shows.push(setTimeout(chime,900));
+ if(still())return;
+ const t0=performance.now();
+ const count=now=>{const k=Math.max(0,Math.min(1,(now-t0)/1500));num.textContent=Math.round(p*k)+'%';if(k<1&&num.isConnected)requestAnimationFrame(count)};
+ requestAnimationFrame(count);
+ finale(p>=100);
+}
+function stopFx(){shows.forEach(clearTimeout);shows=[];parts=[];cx.clearRect(0,0,cv.width,cv.height)}
+function tick(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  parts=parts.filter(p=>p.life>0);
+  for(const p of parts){
+    if(p.wait>0){p.wait--;continue}
+    p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.vx*=.98;p.life--;p.a+=.2;
+    cx.globalAlpha=Math.min(1,p.life/p.max*2);cx.fillStyle=p.c;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillRect(-p.r,-p.r/2,p.r*2,p.r);cx.restore();
+  }
+  raf=parts.length?requestAnimationFrame(tick):0;
+}
+function mark(ok){
+ const x=G.q[G.i];
+ if(ok){sound([523,659,784,1047],'triangle');party(document.getElementById('fb'))}else{sound([220,165],'sawtooth');const m=document.getElementById('app');m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake')}
+ if(ok){G.done++;if(!x.again)G.c++}else{x.again=true;G.q.push(x)}
+ const f=document.getElementById('fb');f.className=ok?'ok':'no';f.textContent=ok?'🌟 Đúng rồi, giỏi quá!':'Chưa đúng';
+ const b=document.createElement('button');b.className='main';b.textContent=G.i+1<G.q.length?'Câu tiếp theo':'Xem kết quả';
+ b.onclick=()=>++G.i<G.q.length?show():end();document.getElementById('nx').append(b);
+}
+
+function end(){
+ const me=board[name]=board[name]||{};me[G.e]=Math.max(me[G.e]||0,G.c);save(name,G.e,G.c);
+ const p=pc(G.c,G.n);
+ let next=(G.e+1)%D.length;
+ for(let k=1;k<=D.length;k++){const j=(G.e+k)%D.length;if(me[j]==null){next=j;break}}
+ const all=D.every((d,i)=>me[i]!=null);
+ showFinale(p,()=>all?home():start(next));
+}
+function rank(e){
+ h(`<h1>🏆 Bảng thi đua</h1><div class="row"><button id="x">Về trang đầu</button></div><div class="row">${['Tất cả',...D.map(d=>d[0])].map((t,i)=>`<button class="t ${i-1==e?'main':''}">${t}</button>`).join('')}</div>${table(e)}
+ <p>${note}</p>`);
+ document.getElementById('x').onclick=home;
+ on('.t',(b,i)=>rank(i-1));
+ view=()=>rank(e);
+}
+window.fxReady=true;
+home();
+sync();
+setInterval(()=>{if(view&&!document.hidden)sync()},15000);
+</script>
+</body>
+</html>
