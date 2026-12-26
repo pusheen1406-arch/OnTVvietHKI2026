@@ -175,7 +175,7 @@ let chosen='';
 function home(){
  if(!HS.includes(name))name='';
  if(!name){
-  h(`<div class="box card"><h1>Em là ai?</h1><p class="muted">Em bấm vào tên của mình.</p><div class="names">${HS.map(n=>`<button class="hs" aria-pressed="${n==chosen}">${n}</button>`).join('')}</div><button class="main" id="vao" ${chosen?'':'disabled'}>Vào học</button></div>`);
+  h(`<div class="box card"><h1>Em là ai?</h1><p class="muted">Em bấm vào tên của mình.</p><div class="names">${HS.map(n=>`<button class="hs" aria-pressed="${n==chosen}">${n}</button>`).join('')}</div><button class="main" id="vao" ${chosen?'':'disabled'}>Vào học</button><p class="muted" style="text-align:right;font-size:.7rem">Bản 4</p></div>`);
   const vao=document.getElementById('vao');
   on('.hs',b=>{chosen=b.textContent;vao.disabled=false;$.querySelectorAll('.hs').forEach(x=>x.setAttribute('aria-pressed',x==b))});
   vao.onclick=()=>{if(chosen){name=chosen;home();sync()}};
