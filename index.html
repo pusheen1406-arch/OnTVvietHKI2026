@@ -80,7 +80,7 @@ h2{margin:10px 0 4px}h2+p{margin:0;font-size:.85rem}h2~.box{padding:8px;margin:6
 main{--z:1;zoom:var(--z)}
 @media(min-width:700px){.pics{font-size:2.4rem}.topline~h2{font-size:1.55rem}}
 #climb{max-height:calc(62vh / var(--z))}
-.list#opts{gap:8px}.list#opts button{font-size:.95rem;min-height:40px;padding:6px 14px;border-radius:10px}
+.list#opts{gap:10px}.list#opts button{font-size:1.3rem;min-height:56px;padding:10px 18px;border-radius:12px}
 </style>
 </head>
 <body>
@@ -175,7 +175,7 @@ let chosen='';
 function home(){
  if(!HS.includes(name))name='';
  if(!name){
-  h(`<div class="box card"><h1>Em là ai?</h1><p class="muted">Em bấm vào tên của mình.</p><div class="names">${HS.map(n=>`<button class="hs" aria-pressed="${n==chosen}">${n}</button>`).join('')}</div><button class="main" id="vao" ${chosen?'':'disabled'}>Vào học</button><p class="muted" style="text-align:right;font-size:.7rem">Bản 4</p></div>`);
+  h(`<div class="box card"><h1>Em là ai?</h1><p class="muted">Em bấm vào tên của mình.</p><div class="names">${HS.map(n=>`<button class="hs" aria-pressed="${n==chosen}">${n}</button>`).join('')}</div><button class="main" id="vao" ${chosen?'':'disabled'}>Vào học</button><p class="muted" style="text-align:right;font-size:.7rem">Bản 5</p></div>`);
   const vao=document.getElementById('vao');
   on('.hs',b=>{chosen=b.textContent;vao.disabled=false;$.querySelectorAll('.hs').forEach(x=>x.setAttribute('aria-pressed',x==b))});
   vao.onclick=()=>{if(chosen){name=chosen;home();sync()}};
